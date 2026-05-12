@@ -1,0 +1,15 @@
+**
+!dist/**
+!media/**
+!package.json
+!LICENSE
+
+# Exclude source and dev files
+src/**
+scripts/**
+node_modules/**
+.vscode/**
+.github/**
+**/*.ts
+**/*.map
+tsconfig*.json

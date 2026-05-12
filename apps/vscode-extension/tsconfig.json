@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "lib": ["ES2022"],
+    "target": "ES2022"
+  },
+  "include": ["src/extension.ts", "src/commands/**", "src/views/**", "src/ipc/**", "src/panels/**"]
+}

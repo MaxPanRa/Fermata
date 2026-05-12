@@ -1,0 +1,21 @@
+{
+  "name": "@fermata/tasks",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Task graph (DAG) and task decomposition",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "import": "./dist/index.js", "types": "./dist/index.d.ts" } },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "rimraf dist"
+  },
+  "dependencies": {
+    "@fermata/shared": "workspace:*",
+    "@fermata/logging": "workspace:*"
+  },
+  "devDependencies": { "rimraf": "^6.0.1", "typescript": "^5.5.4" }
+}

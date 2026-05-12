@@ -1,0 +1,147 @@
+{
+  "name": "fermata",
+  "displayName": "Fermata",
+  "description": "Advanced multi-agent AI orchestration for VSCode",
+  "version": "0.1.0",
+  "private": true,
+  "publisher": "fermata",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": ["AI", "Programming Languages", "Other"],
+  "keywords": ["ai", "agents", "orchestration", "claude", "codex", "multi-agent"],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "icon": "media/icon.png",
+  "contributes": {
+    "commands": [
+      {
+        "command": "fermata.start",
+        "title": "Fermata: Start",
+        "icon": "$(play)"
+      },
+      {
+        "command": "fermata.openPanel",
+        "title": "Fermata: Open Panel",
+        "icon": "$(layout-panel)"
+      },
+      {
+        "command": "fermata.executeRequest",
+        "title": "Fermata: Execute Request",
+        "icon": "$(send)"
+      },
+      {
+        "command": "fermata.showAgents",
+        "title": "Fermata: Show Agents",
+        "icon": "$(person)"
+      },
+      {
+        "command": "fermata.clearMemory",
+        "title": "Fermata: Clear Memory",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "fermata.registerAgent",
+        "title": "Fermata: Register Agent",
+        "icon": "$(add)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "fermata",
+          "title": "Fermata",
+          "icon": "media/fermata-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "fermata": [
+        {
+          "id": "fermata.agentsView",
+          "name": "Agents",
+          "icon": "$(person)",
+          "contextualTitle": "Fermata Agents"
+        },
+        {
+          "id": "fermata.tasksView",
+          "name": "Tasks",
+          "icon": "$(list-tree)",
+          "contextualTitle": "Active Tasks"
+        },
+        {
+          "id": "fermata.memoryView",
+          "name": "Memory",
+          "icon": "$(database)",
+          "contextualTitle": "Shared Memory"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Fermata",
+      "properties": {
+        "fermata.anthropicApiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Anthropic API key for Claude agents"
+        },
+        "fermata.openCodeEndpoint": {
+          "type": "string",
+          "default": "http://localhost:11434",
+          "description": "Local OpenCode/Ollama endpoint URL"
+        },
+        "fermata.maxConcurrentTasks": {
+          "type": "number",
+          "default": 4,
+          "minimum": 1,
+          "maximum": 16,
+          "description": "Maximum number of tasks running simultaneously"
+        },
+        "fermata.debugMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable debug logging and event history"
+        },
+        "fermata.preferLocalAgents": {
+          "type": "boolean",
+          "default": true,
+          "description": "Prefer local/cheap agents when task complexity allows"
+        }
+      }
+    },
+    "menus": {
+      "commandPalette": [
+        { "command": "fermata.start" },
+        { "command": "fermata.openPanel" },
+        { "command": "fermata.executeRequest" },
+        { "command": "fermata.showAgents" },
+        { "command": "fermata.clearMemory" }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "rimraf dist out",
+    "package": "vsce package --no-dependencies",
+    "build:webview": "node scripts/build-webview.mjs"
+  },
+  "dependencies": {
+    "@fermata/core": "workspace:*",
+    "@fermata/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^2.31.0",
+    "esbuild": "^0.23.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.5.4"
+  }
+}

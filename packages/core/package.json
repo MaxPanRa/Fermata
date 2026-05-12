@@ -1,0 +1,29 @@
+{
+  "name": "@fermata/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Public API facade — composes all Fermata packages. Zero VSCode dependency.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "import": "./dist/index.js", "types": "./dist/index.d.ts" } },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "rimraf dist"
+  },
+  "dependencies": {
+    "@fermata/shared": "workspace:*",
+    "@fermata/logging": "workspace:*",
+    "@fermata/agents": "workspace:*",
+    "@fermata/context": "workspace:*",
+    "@fermata/memory": "workspace:*",
+    "@fermata/tasks": "workspace:*",
+    "@fermata/locks": "workspace:*",
+    "@fermata/routing": "workspace:*",
+    "@fermata/orchestrator": "workspace:*",
+    "@fermata/mcp": "workspace:*"
+  },
+  "devDependencies": { "rimraf": "^6.0.1", "typescript": "^5.5.4" }
+}
