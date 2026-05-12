@@ -1,10 +1,9 @@
 import type { Task, TaskGraph, AgentTaskResult } from '@fermata/shared';
-import { estimateCostUsd } from '@fermata/shared';
 import { Logger } from '@fermata/logging';
 import type { AgentRegistry } from '@fermata/agents';
 import { AgentRouter } from '@fermata/routing';
 import { TaskGraphManager } from '@fermata/tasks';
-import { FileLockManager } from '@fermata/locks';
+import type { FileLockManager } from '@fermata/locks';
 import type { EventBus } from './event-bus.js';
 
 const log = Logger.create('orchestrator');
@@ -18,7 +17,7 @@ export interface OrchestratorConfig {
 const DEFAULTS: Required<OrchestratorConfig> = {
   maxConcurrentTasks: 4,
   taskTimeoutMs: 10 * 60 * 1000, // 10 minutes
-  lockTtlMs: 5 * 60 * 1000,       // 5 minutes
+  lockTtlMs: 5 * 60 * 1000, // 5 minutes
 };
 
 /**
@@ -34,20 +33,21 @@ export class Orchestrator {
   private _runningCount = 0;
 
   constructor(
-    private readonly _registry: AgentRegistry,
+    registry: AgentRegistry,
     private readonly _eventBus: EventBus,
-    private readonly _lockManager: FileLockManager,
+    lockManager: FileLockManager,
     config: OrchestratorConfig = {},
   ) {
-    this._router = new AgentRouter(_registry);
-    this._locks = _lockManager;
+    this._router = new AgentRouter(registry);
+    this._locks = lockManager;
     this._config = { ...DEFAULTS, ...config };
   }
 
-  async submitGraph(graph: TaskGraph): Promise<void> {
+  submitGraph(graph: TaskGraph): Promise<void> {
     this._eventBus.emit('graph:submitted', { graph });
     log.info('graph submitted', { graphId: graph.id, taskCount: graph.tasks.size });
-    await this._advance(graph.id);
+    this._advance(graph.id);
+    return Promise.resolve();
   }
 
   async submitRequest(userRequest: string): Promise<string> {
@@ -59,18 +59,18 @@ export class Orchestrator {
     const tasks = new Map(Object.entries(serialized.tasks));
     const rootTask = tasks.get(serialized.rootTaskId)!;
 
-    const graph = this._graphManager.create(rootTask, [
-      ...tasks.values(),
-    ].filter((t) => t.id !== rootTask.id));
+    const graph = this._graphManager.create(
+      rootTask,
+      [...tasks.values()].filter((t) => t.id !== rootTask.id),
+    );
 
     await this.submitGraph(graph);
     return graph.id;
   }
 
-  private async _advance(graphId: string): Promise<void> {
+  private _advance(graphId: string): void {
     if (this._runningCount >= this._config.maxConcurrentTasks) return;
 
-    const graph = this._graphManager.get(graphId);
     const ready = this._graphManager.getReadyTasks(graphId);
 
     if (ready.length === 0 && this._runningCount === 0) {
@@ -78,7 +78,11 @@ export class Orchestrator {
       const succeeded = stats['completed'] ?? 0;
       const failed = (stats['failed'] ?? 0) + (stats['blocked'] ?? 0);
 
-      this._eventBus.emit('graph:completed', { graphId, successCount: succeeded, failureCount: failed });
+      this._eventBus.emit('graph:completed', {
+        graphId,
+        successCount: succeeded,
+        failureCount: failed,
+      });
       this._eventBus.emit('orchestrator:idle', {});
 
       log.info('graph completed', { graphId, succeeded, failed });
@@ -106,7 +110,7 @@ export class Orchestrator {
       this._graphManager.updateTaskStatus(graphId, task.id, 'failed', undefined, error.message);
       this._eventBus.emit('task:failed', { task, error });
       this._runningCount--;
-      await this._advance(graphId);
+      this._advance(graphId);
       return;
     }
 
@@ -129,11 +133,17 @@ export class Orchestrator {
     }
 
     this._eventBus.emit('agent:busy', { agentId: agent.metadata.id, taskId: task.id });
-    this._eventBus.emit('task:started', { task: { ...task, assignedAgentId: agent.metadata.id }, agentId: agent.metadata.id });
+    this._eventBus.emit('task:started', {
+      task: { ...task, assignedAgentId: agent.metadata.id },
+      agentId: agent.metadata.id,
+    });
 
     try {
       const timeout = new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error(`Task timeout after ${this._config.taskTimeoutMs}ms`)), this._config.taskTimeoutMs),
+        setTimeout(
+          () => reject(new Error(`Task timeout after ${this._config.taskTimeoutMs}ms`)),
+          this._config.taskTimeoutMs,
+        ),
       );
 
       const result: AgentTaskResult = await Promise.race([
@@ -158,12 +168,15 @@ export class Orchestrator {
     } finally {
       for (const lock of locks) {
         lock.release();
-        this._eventBus.emit('file:unlocked', { filePath: lock.filePath, agentId: agent.metadata.id });
+        this._eventBus.emit('file:unlocked', {
+          filePath: lock.filePath,
+          agentId: agent.metadata.id,
+        });
       }
 
       this._eventBus.emit('agent:free', { agentId: agent.metadata.id });
       this._runningCount--;
-      await this._advance(graphId);
+      this._advance(graphId);
     }
   }
 }

@@ -2,11 +2,16 @@
   "name": "@fermata/core",
   "version": "0.1.0",
   "private": true,
-  "description": "Public API facade — composes all Fermata packages. Zero VSCode dependency.",
+  "description": "Public API facade â€” composes all Fermata packages. Zero VSCode dependency.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "exports": { ".": { "import": "./dist/index.js", "types": "./dist/index.d.ts" } },
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json --watch",
@@ -25,5 +30,9 @@
     "@fermata/orchestrator": "workspace:*",
     "@fermata/mcp": "workspace:*"
   },
-  "devDependencies": { "rimraf": "^6.0.1", "typescript": "^5.5.4" }
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.5.4"
+  }
 }

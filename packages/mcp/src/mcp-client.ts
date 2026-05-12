@@ -41,10 +41,10 @@ export class McpClient {
   }
 
   /** Connect to all registered MCP servers. */
-  async connect(): Promise<void> {
+  connect(): Promise<void> {
     if (this._servers.size === 0) {
       log.debug('no MCP servers configured — skipping connect');
-      return;
+      return Promise.resolve();
     }
 
     // TODO: Use @modelcontextprotocol/sdk StdioClientTransport
@@ -56,36 +56,38 @@ export class McpClient {
 
     log.warn('MCP client connect() not yet implemented');
     this._connected = true;
+    return Promise.resolve();
   }
 
-  async listTools(serverName: string): Promise<McpTool[]> {
+  listTools(serverName: string): Promise<McpTool[]> {
     // TODO: client.listTools()
     log.warn('MCP listTools not yet implemented', { serverName });
-    return [];
+    return Promise.resolve([]);
   }
 
-  async callTool(serverName: string, toolName: string, args: Record<string, unknown>): Promise<unknown> {
+  callTool(serverName: string, toolName: string, _args: Record<string, unknown>): Promise<unknown> {
     // TODO: client.callTool()
     log.warn('MCP callTool not yet implemented', { serverName, toolName });
-    return null;
+    return Promise.resolve(null);
   }
 
-  async listResources(serverName: string): Promise<McpResource[]> {
+  listResources(_serverName: string): Promise<McpResource[]> {
     // TODO: client.listResources()
-    return [];
+    return Promise.resolve([]);
   }
 
-  async readResource(serverName: string, uri: string): Promise<string> {
+  readResource(_serverName: string, _uri: string): Promise<string> {
     // TODO: client.readResource()
-    return '';
+    return Promise.resolve('');
   }
 
   get isConnected(): boolean {
     return this._connected;
   }
 
-  async disconnect(): Promise<void> {
+  disconnect(): Promise<void> {
     // TODO: close all transports
     this._connected = false;
+    return Promise.resolve();
   }
 }

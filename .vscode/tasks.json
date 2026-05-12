@@ -1,0 +1,44 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build-extension",
+      "type": "shell",
+      "command": "node scripts/build.mjs",
+      "options": {
+        "cwd": "${workspaceFolder}/apps/vscode-extension"
+      },
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "build-webview",
+      "type": "shell",
+      "command": "node scripts/build-webview.mjs",
+      "options": {
+        "cwd": "${workspaceFolder}/apps/vscode-extension"
+      },
+      "group": "build"
+    },
+    {
+      "label": "build-all",
+      "dependsOn": ["build-extension", "build-webview"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "watch-extension",
+      "type": "shell",
+      "command": "node scripts/build.mjs --watch",
+      "options": {
+        "cwd": "${workspaceFolder}/apps/vscode-extension"
+      },
+      "isBackground": true
+    }
+  ]
+}

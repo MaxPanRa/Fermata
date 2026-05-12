@@ -42,17 +42,17 @@ export class OpenCodeAgent extends BaseAgent {
 
   async executeTask(
     task: Task,
-    context: string,
-    options: AgentExecutionOptions = {},
+    _context: string,
+    _options: AgentExecutionOptions = {},
   ): Promise<AgentTaskResult> {
-    return this._wrapExecution(task.id, async () => {
+    return this._wrapExecution(task.id, () => {
       const start = Date.now();
 
       // TODO: POST to Ollama-compatible endpoint
       // const response = await fetch(`${this._endpoint}/api/generate`, {
       //   method: 'POST',
-      //   body: JSON.stringify({ model: this._modelName, prompt: buildPrompt(task, context) }),
-      //   signal: options.signal,
+      //   body: JSON.stringify({ model: this._modelName, prompt: buildPrompt(task, _context) }),
+      //   signal: _options.signal,
       // });
 
       this.log.warn('OpenCode provider not yet connected to local API — returning stub', {
@@ -63,14 +63,14 @@ export class OpenCodeAgent extends BaseAgent {
 
       const output = `[TODO: Connect local model at ${this._endpoint}]\nTask: ${task.title}\n\n${task.description}`;
 
-      return {
+      return Promise.resolve({
         agentId: this.metadata.id,
         taskId: task.id,
         output,
         tokensUsed: estimateTokens(output),
         durationMs: Date.now() - start,
         success: true,
-      };
+      });
     });
   }
 
@@ -90,10 +90,13 @@ export class OpenCodeAgent extends BaseAgent {
     };
   }
 
-  async summarize(content: string, maxTokens: number): Promise<string> {
+  summarize(content: string, maxTokens: number): Promise<string> {
     // TODO: Use local model to summarize
     const charLimit = maxTokens * 4;
-    if (content.length <= charLimit) return content;
-    return content.slice(0, charLimit) + '\n\n[...truncated by OpenCodeAgent]';
+    const result =
+      content.length <= charLimit
+        ? content
+        : content.slice(0, charLimit) + '\n\n[...truncated by OpenCodeAgent]';
+    return Promise.resolve(result);
   }
 }

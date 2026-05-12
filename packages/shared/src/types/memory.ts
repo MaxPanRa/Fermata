@@ -12,7 +12,7 @@ export type MemoryCategory =
 export interface MemoryEntry {
   readonly id: string;
   readonly category: MemoryCategory;
-  readonly layer: MemoryLayer;
+  layer: MemoryLayer;
   key: string;
   content: string;
   /** Estimated token count of content */

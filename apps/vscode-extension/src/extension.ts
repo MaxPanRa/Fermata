@@ -45,7 +45,7 @@ export function activate(context: vscode.ExtensionContext): void {
   );
 
   // Wire up core events → tree view updates
-  _bridge.on('agent:registered', ({ metadata }) => {
+  _bridge.on('agent:registered', (_) => {
     void _bridge!.getAgents().then((agents) => agentProvider.update(agents));
   });
 

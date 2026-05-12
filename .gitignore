@@ -9,6 +9,8 @@ out/
 build/
 .next/
 *.vsix
+apps/vscode-extension/media/*.js
+apps/vscode-extension/media/*.js.map
 
 # Turbo
 .turbo/

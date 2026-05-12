@@ -20,8 +20,8 @@ const LEVEL_ORDER: Record<LogLevel, number> = {
 
 const LEVEL_COLORS: Record<LogLevel, string> = {
   debug: '\x1b[36m', // cyan
-  info: '\x1b[32m',  // green
-  warn: '\x1b[33m',  // yellow
+  info: '\x1b[32m', // green
+  warn: '\x1b[33m', // yellow
   error: '\x1b[31m', // red
 };
 
@@ -76,8 +76,8 @@ export class Logger {
       message,
       timestamp: Date.now(),
       namespace: this._namespace,
-      context,
-      error,
+      ...(context !== undefined && { context }),
+      ...(error !== undefined && { error }),
     };
 
     for (const handler of Logger._handlers) {

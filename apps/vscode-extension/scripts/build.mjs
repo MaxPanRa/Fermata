@@ -1,7 +1,12 @@
 import * as esbuild from 'esbuild';
 import { argv } from 'process';
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 
 const watch = argv.includes('--watch');
+
+const __dirname = fileURLToPath(new URL('.', import.meta.url));
+const workspaceRoot = resolve(__dirname, '../../..');
 
 /** Build configuration for the extension host (Node.js, CommonJS) */
 const extensionConfig = {
@@ -14,6 +19,25 @@ const extensionConfig = {
   external: ['vscode'],
   sourcemap: true,
   minify: !watch,
+  // Allow esbuild to resolve transitive @fermata/* workspace packages
+  // pnpm isolates them under packages/*/node_modules, not the workspace root
+  nodePaths: [
+    resolve(workspaceRoot, 'node_modules'),
+    resolve(workspaceRoot, 'packages/core/node_modules'),
+    resolve(workspaceRoot, 'packages/agents/node_modules'),
+    resolve(workspaceRoot, 'packages/orchestrator/node_modules'),
+    resolve(workspaceRoot, 'packages/tasks/node_modules'),
+    resolve(workspaceRoot, 'packages/context/node_modules'),
+    resolve(workspaceRoot, 'packages/routing/node_modules'),
+    resolve(workspaceRoot, 'packages/memory/node_modules'),
+    resolve(workspaceRoot, 'packages/locks/node_modules'),
+    resolve(workspaceRoot, 'packages/logging/node_modules'),
+    resolve(workspaceRoot, 'packages/shared/node_modules'),
+    resolve(workspaceRoot, 'packages/mcp/node_modules'),
+  ],
+  // Resolve ESM-only workspace packages when bundling into CJS
+  conditions: ['import', 'module', 'node', 'default'],
+  mainFields: ['module', 'main'],
 };
 
 if (watch) {

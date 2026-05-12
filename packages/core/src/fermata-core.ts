@@ -1,5 +1,5 @@
 import { Logger } from '@fermata/logging';
-import { AgentRegistry } from '@fermata/agents';
+import { AgentRegistry, ClaudeAgent, OpenCodeAgent } from '@fermata/agents';
 import type { IAgent } from '@fermata/agents';
 import { MemoryStore } from '@fermata/memory';
 import { FileLockManager } from '@fermata/locks';
@@ -8,7 +8,7 @@ import { ContextManager } from '@fermata/context';
 import { TokenTracker } from '@fermata/context';
 import { EventBus, Orchestrator } from '@fermata/orchestrator';
 import type { OrchestratorConfig } from '@fermata/orchestrator';
-import type { FermataEventName, FermataEventPayload, Task, TaskGraph } from '@fermata/shared';
+import type { FermataEventName, FermataEventPayload, TaskGraph } from '@fermata/shared';
 
 export interface FermataCoreConfig {
   orchestrator?: OrchestratorConfig;
@@ -60,7 +60,6 @@ export class FermataCore {
 
   /** Register a default set of built-in agents. */
   registerDefaultAgents(): void {
-    const { ClaudeAgent, OpenCodeAgent } = require('@fermata/agents') as typeof import('@fermata/agents');
     this.registry.register(new ClaudeAgent('claude-sonnet-4-6'));
     this.registry.register(new ClaudeAgent('claude-haiku-4-5-20251001'));
     this.registry.register(new OpenCodeAgent());
@@ -99,9 +98,7 @@ export class FermataCore {
     // Track token usage from completed tasks
     this.eventBus.on('task:completed', ({ result }) => {
       if (result.tokensUsed > 0) {
-        const agent = this.registry.has(result.agentId)
-          ? this.registry.get(result.agentId)
-          : null;
+        const agent = this.registry.has(result.agentId) ? this.registry.get(result.agentId) : null;
 
         this.tokenTracker.record({
           agentId: result.agentId,
@@ -109,9 +106,7 @@ export class FermataCore {
           inputTokens: Math.floor(result.tokensUsed * 0.6),
           outputTokens: Math.floor(result.tokensUsed * 0.4),
           totalTokens: result.tokensUsed,
-          costUsd: agent
-            ? (result.tokensUsed / 1000) * agent.metadata.tokenCostPer1k
-            : 0,
+          costUsd: agent ? (result.tokensUsed / 1000) * agent.metadata.tokenCostPer1k : 0,
         });
       }
     });

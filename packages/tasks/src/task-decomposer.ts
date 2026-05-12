@@ -38,11 +38,12 @@ export class TaskDecomposer {
         category: template.category,
         priority: template.priority ?? 'normal',
         status: 'pending',
-        dependencies: template.dependsOnIndex !== undefined
-          ? [Object.keys(tasks)[template.dependsOnIndex] ?? ''].filter(Boolean)
-          : [],
+        dependencies:
+          template.dependsOnIndex !== undefined
+            ? [Object.keys(tasks)[template.dependsOnIndex] ?? ''].filter(Boolean)
+            : [],
         estimatedComplexity: template.complexity,
-        requiredCapabilities: template.capabilities,
+        ...(template.capabilities !== undefined && { requiredCapabilities: template.capabilities }),
         createdAt: now,
       };
     }

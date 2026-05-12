@@ -1,5 +1,4 @@
 import type { TokenUsage, TokenBudget } from '@fermata/shared';
-import { estimateCostUsd } from '@fermata/shared';
 import { Logger } from '@fermata/logging';
 
 const log = Logger.create('token-tracker');
@@ -67,6 +66,11 @@ export class TokenTracker {
 
   reset(): void {
     this._usages.length = 0;
-    this._budget = { totalBudget: this._budget.totalBudget, used: 0, remaining: this._budget.totalBudget, byAgent: {} };
+    this._budget = {
+      totalBudget: this._budget.totalBudget,
+      used: 0,
+      remaining: this._budget.totalBudget,
+      byAgent: {},
+    };
   }
 }

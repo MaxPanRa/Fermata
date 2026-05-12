@@ -1,12 +1,22 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "outDir": "dist",
-    "rootDir": "src",
+    "noEmit": true,
     "module": "CommonJS",
     "moduleResolution": "node",
+    "ignoreDeprecations": "5.0",
     "lib": ["ES2022"],
-    "target": "ES2022"
+    "target": "ES2022",
+    "types": ["node"],
+    "paths": {
+      "@fermata/core": ["../../packages/core/src/index.ts"],
+      "@fermata/logging": ["../../packages/logging/src/index.ts"],
+      "@fermata/shared": ["../../packages/shared/src/index.ts"],
+      "@fermata/agents": ["../../packages/agents/src/index.ts"],
+      "@fermata/orchestrator": ["../../packages/orchestrator/src/index.ts"],
+      "@fermata/ui": ["../../packages/ui/src/index.ts"]
+    }
   },
-  "include": ["src/extension.ts", "src/commands/**", "src/views/**", "src/ipc/**", "src/panels/**"]
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/webview"]
 }

@@ -1,4 +1,5 @@
-import type { FermataCore, FermataEventMap, FermataEventName, FermataEventPayload } from '@fermata/core';
+import type { FermataCore, FermataEventMap, FermataEventName } from '@fermata/core';
+import type { FermataEventPayload } from '@fermata/shared';
 
 /**
  * IPCBridge abstracts communication between the extension and FermataCore.
@@ -10,7 +11,10 @@ export interface IPCBridge {
   registerAgent(agentId: string, config: Record<string, unknown>): Promise<void>;
   getAgents(): Promise<FermataEventMap['agent:registered']['metadata'][]>;
   clearMemory(): Promise<void>;
-  on<K extends FermataEventName>(event: K, listener: (payload: FermataEventPayload<K>) => void): () => void;
+  on<K extends FermataEventName>(
+    event: K,
+    listener: (payload: FermataEventPayload<K>) => void,
+  ): () => void;
   dispose(): void;
 }
 
@@ -29,8 +33,8 @@ export class InProcessBridge implements IPCBridge {
     // TODO: Dynamically create and register agent based on config
   }
 
-  async getAgents(): Promise<FermataEventMap['agent:registered']['metadata'][]> {
-    return this._core.registry.list().map((a) => a.metadata);
+  getAgents(): Promise<FermataEventMap['agent:registered']['metadata'][]> {
+    return Promise.resolve(this._core.registry.list().map((a) => a.metadata));
   }
 
   async clearMemory(): Promise<void> {

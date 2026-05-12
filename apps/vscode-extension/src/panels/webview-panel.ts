@@ -1,6 +1,4 @@
 import * as vscode from 'vscode';
-import * as path from 'node:path';
-import * as fs from 'node:fs';
 import type { IPCBridge } from '../ipc/bridge.js';
 
 type WebviewMessage =
@@ -119,11 +117,23 @@ export class FermataPanel {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'none';
-             script-src 'nonce-${nonce}';
+             script-src 'nonce-${nonce}' https://cdn.tailwindcss.com;
              style-src ${webview.cspSource} 'unsafe-inline';
              font-src ${webview.cspSource};
              img-src ${webview.cspSource} data:;" />
   <title>Fermata</title>
+  <script nonce="${nonce}" src="https://cdn.tailwindcss.com"></script>
+  <script nonce="${nonce}">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            zinc: { 950: '#09090b' }
+          }
+        }
+      }
+    }
+  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: #09090b; color: #e4e4e7; font-family: var(--vscode-font-family); height: 100vh; overflow: hidden; }

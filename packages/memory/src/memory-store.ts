@@ -1,9 +1,14 @@
-import type { MemoryEntry, MemoryCategory, MemoryLayer, MemoryQuery, MemoryStats } from '@fermata/shared';
+import type {
+  MemoryEntry,
+  MemoryCategory,
+  MemoryLayer,
+  MemoryQuery,
+  MemoryStats,
+} from '@fermata/shared';
 import { generateId, estimateTokens } from '@fermata/shared';
 import { Logger } from '@fermata/logging';
 
 const HOT_TOKEN_LIMIT = 10_000;
-const WARM_TOKEN_LIMIT = 100_000;
 
 const log = Logger.create('memory-store');
 
@@ -24,7 +29,7 @@ export class MemoryStore {
       existing.content = content;
       existing.tokenCount = estimateTokens(content);
       existing.layer = layer;
-      existing.tags = tags;
+      if (tags !== undefined) existing.tags = tags;
       existing.updatedAt = now;
       log.debug('memory entry updated', { key, layer, tokens: existing.tokenCount });
       return existing;
@@ -37,7 +42,7 @@ export class MemoryStore {
       layer,
       content,
       tokenCount: estimateTokens(content),
-      tags,
+      ...(tags !== undefined && { tags }),
       createdAt: now,
       updatedAt: now,
       accessCount: 0,

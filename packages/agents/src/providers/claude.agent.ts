@@ -14,7 +14,12 @@ import { BaseAgent } from '../base-agent.js';
  * TODO: Install @anthropic-ai/sdk and wire up actual API calls.
  */
 export class ClaudeAgent extends BaseAgent {
-  constructor(modelId: 'claude-opus-4-7' | 'claude-sonnet-4-6' | 'claude-haiku-4-5-20251001' = 'claude-sonnet-4-6') {
+  constructor(
+    modelId:
+      | 'claude-opus-4-7'
+      | 'claude-sonnet-4-6'
+      | 'claude-haiku-4-5-20251001' = 'claude-sonnet-4-6',
+  ) {
     const configs = {
       'claude-opus-4-7': {
         tokenCostPer1k: 0.015,
@@ -39,7 +44,12 @@ export class ClaudeAgent extends BaseAgent {
       id: modelId,
       name: `Claude (${modelId})`,
       provider: 'anthropic',
-      tier: modelId === 'claude-opus-4-7' ? 'premium' : modelId === 'claude-sonnet-4-6' ? 'premium' : 'standard',
+      tier:
+        modelId === 'claude-opus-4-7'
+          ? 'premium'
+          : modelId === 'claude-sonnet-4-6'
+            ? 'premium'
+            : 'standard',
       capabilities: [
         'architecture',
         'reasoning',
@@ -64,9 +74,9 @@ export class ClaudeAgent extends BaseAgent {
   async executeTask(
     task: Task,
     context: string,
-    options: AgentExecutionOptions = {},
+    _options: AgentExecutionOptions = {},
   ): Promise<AgentTaskResult> {
-    return this._wrapExecution(task.id, async () => {
+    return this._wrapExecution(task.id, () => {
       const start = Date.now();
 
       // TODO: Replace with actual @anthropic-ai/sdk call
@@ -75,16 +85,18 @@ export class ClaudeAgent extends BaseAgent {
       const prompt = buildPrompt(task, context);
       const tokensUsed = estimateTokens(prompt) + estimateTokens('[placeholder response]');
 
-      this.log.warn('Claude provider not yet connected to API — returning stub', { taskId: task.id });
+      this.log.warn('Claude provider not yet connected to API — returning stub', {
+        taskId: task.id,
+      });
 
-      return {
+      return Promise.resolve({
         agentId: this.metadata.id,
         taskId: task.id,
         output: `[TODO: Connect Claude API] Task: ${task.title}\n\nThis would be Claude's response to:\n${task.description}`,
         tokensUsed,
         durationMs: Date.now() - start,
         success: true,
-      };
+      });
     });
   }
 
@@ -98,20 +110,23 @@ export class ClaudeAgent extends BaseAgent {
     const words = result.output.split(' ');
 
     for (let i = 0; i < words.length; i++) {
+      const isLast = i === words.length - 1;
       yield {
         taskId: task.id,
         agentId: this.metadata.id,
         delta: (i === 0 ? '' : ' ') + words[i],
-        done: i === words.length - 1,
-        tokensUsed: i === words.length - 1 ? result.tokensUsed : undefined,
+        done: isLast,
+        ...(isLast && { tokensUsed: result.tokensUsed }),
       };
     }
   }
 
-  async summarize(content: string, maxTokens: number): Promise<string> {
+  summarize(content: string, maxTokens: number): Promise<string> {
     // TODO: Call Claude API with a summarization prompt
     const truncated = content.slice(0, maxTokens * 4);
-    return `[Summary of ${estimateTokens(content)} tokens → ${maxTokens} tokens]\n${truncated}`;
+    return Promise.resolve(
+      `[Summary of ${estimateTokens(content)} tokens → ${maxTokens} tokens]\n${truncated}`,
+    );
   }
 }
 
