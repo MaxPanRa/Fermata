@@ -17,6 +17,7 @@ interface AgentPanelProps {
   onSetRole?: (agentId: string, role: 'leader' | 'worker') => void;
   onSetMainLeader?: (agentId: string | undefined) => void;
   onSetCategories?: (agentId: string, categories: string[]) => void;
+  onAutoAssignCategories?: () => void;
   onOpenMcp?: (agentId: string) => void;
   onVerifyAgent?: (agentId: string) => void;
   openCodeGoApiKeyConfigured?: boolean;
@@ -47,6 +48,7 @@ export function AgentPanel({
   onSetRole,
   onSetMainLeader,
   onSetCategories,
+  onAutoAssignCategories,
   onOpenMcp,
   onVerifyAgent,
   openCodeGoApiKeyConfigured = false,
@@ -99,6 +101,18 @@ export function AgentPanel({
 
       {view === 'pool' && (
         <>
+          {agents.length > 0 && (
+            <div className="flex items-center justify-end">
+              <button
+                type="button"
+                onClick={() => onAutoAssignCategories?.()}
+                className="rounded border border-indigo-500/50 bg-indigo-950/25 px-2 py-1 text-xs font-medium text-indigo-300 hover:border-indigo-400"
+                title="Assign task types from the active agent model profiles"
+              >
+                Auto types
+              </button>
+            </div>
+          )}
           <AnimatePresence initial={false}>
             {agents.map((agent) => (
               <AgentCard

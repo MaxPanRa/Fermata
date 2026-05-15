@@ -111,6 +111,32 @@ void describe('AgentRouter - root prompt prefers leaders', () => {
     assert.equal(decision.agent.metadata.id, 'worker-a');
   });
 
+  void test('prefers worker category matches before untyped workers', () => {
+    const reg = new AgentRegistry();
+    reg.register(makeAgent('minimax-worker', { complexityRange: [25, 70] }));
+    reg.register(
+      makeAgent('kimi-worker', {
+        complexityRange: [65, 95],
+        capabilities: ['reasoning', 'architecture', 'documentation', 'summarization'],
+      }),
+    );
+    reg.setRole('minimax-worker', 'worker');
+    reg.setRole('kimi-worker', 'worker');
+    reg.setCategories('kimi-worker', ['documentation', 'analysis', 'planning']);
+
+    const router = new AgentRouter(reg);
+    const decision = router.route(
+      makeTask({
+        category: 'documentation',
+        estimatedComplexity: 55,
+        requiredCapabilities: ['documentation'],
+      }),
+      new Set(),
+      { preferWorkers: true },
+    );
+    assert.equal(decision.agent.metadata.id, 'kimi-worker');
+  });
+
   void test('routes to worker only after ALL available leaders are excluded', () => {
     const reg = new AgentRegistry();
     reg.register(makeAgent('leader-a'));

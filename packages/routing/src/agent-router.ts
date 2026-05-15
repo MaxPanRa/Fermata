@@ -59,7 +59,8 @@ export class AgentRouter {
     let matchedWorkerCategory = false;
 
     if (options.preferWorkers === true && workerMatches.length > 0) {
-      candidates = workerMatches;
+      candidates = categoryWorkerMatches.length > 0 ? categoryWorkerMatches : workerMatches;
+      matchedWorkerCategory = categoryWorkerMatches.length > 0;
       preferAdvancedLeader = false;
     } else if (preferAdvancedLeader) {
       candidates = categoryLeaderMatches;

@@ -8,6 +8,7 @@ import type {
   McpServerDefinition,
   McpServerStatus,
   PromptAnalysisMode,
+  TaskCategory,
 } from '@fermata/core';
 import type { FermataEventPayload } from '@fermata/shared';
 
@@ -30,6 +31,7 @@ export interface IPCBridge {
   setAgentRole(agentId: string, role: 'leader' | 'worker'): Promise<void>;
   setMainLeader(agentId: string | undefined): Promise<void>;
   setAgentCategories(agentId: string, categories: string[]): Promise<void>;
+  autoAssignAgentCategories(): Promise<Record<string, TaskCategory[]>>;
   getMcpServers(): Promise<McpServerStatus[]>;
   upsertMcpServer(server: McpServerDefinition): Promise<void>;
   removeMcpServer(serverId: string): Promise<void>;
@@ -130,6 +132,10 @@ export class InProcessBridge implements IPCBridge {
   setAgentCategories(agentId: string, categories: string[]): Promise<void> {
     this._core.setAgentCategories(agentId, categories);
     return Promise.resolve();
+  }
+
+  autoAssignAgentCategories(): Promise<Record<string, TaskCategory[]>> {
+    return Promise.resolve(this._core.autoAssignAgentCategories());
   }
 
   getMcpServers(): Promise<McpServerStatus[]> {

@@ -19,6 +19,7 @@ type WebviewMessage =
   | { type: 'setAgentRole'; payload: { agentId: string; role: 'leader' | 'worker' } }
   | { type: 'setMainLeader'; payload: { agentId?: string } }
   | { type: 'setAgentCategories'; payload: { agentId: string; categories: string[] } }
+  | { type: 'autoAssignAgentCategories' }
   | { type: 'getMcpServers' }
   | {
       type: 'upsertMcpServer';
@@ -188,6 +189,14 @@ export class FermataPanel {
       }
       case 'setAgentCategories': {
         await this._bridge.setAgentCategories(msg.payload.agentId, msg.payload.categories);
+        await this._postAgentState();
+        break;
+      }
+      case 'autoAssignAgentCategories': {
+        const assignments = await this._bridge.autoAssignAgentCategories();
+        this._post('system:notice', {
+          message: `Auto-assigned task types for ${String(Object.keys(assignments).length)} agents.`,
+        });
         await this._postAgentState();
         break;
       }

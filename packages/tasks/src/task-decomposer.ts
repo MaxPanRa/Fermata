@@ -163,6 +163,13 @@ function estimateGenericComplexity(request: string): number {
   if (category === 'design') return text.length <= 120 ? 35 : 45;
   if (category === 'planning') return text.length <= 120 ? 35 : 55;
   if (
+    category === 'documentation' &&
+    /\b(memory|memoria|project_summary|architecture|coding_rules|current_tasks|known_issues|decisions|systems|features|agents|logs)\b/i.test(
+      text,
+    )
+  )
+    return 55;
+  if (
     text.length <= 80 &&
     !/(implement|build|crear|agrega|refactor|arquitect|diseno|debug|fix)/i.test(text)
   )

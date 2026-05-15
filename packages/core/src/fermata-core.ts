@@ -32,6 +32,7 @@ import type {
   McpServerDefinition,
   McpServerStatus,
   Task,
+  TaskCategory,
   TaskGraph,
 } from '@fermata/shared';
 
@@ -210,6 +211,25 @@ export class FermataCore {
         enabled: this.registry.isEnabled(agentId),
       },
     });
+  }
+
+  autoAssignAgentCategories(): Record<string, TaskCategory[]> {
+    const assignments: Record<string, TaskCategory[]> = {};
+    for (const { agent } of this.registry.listPoolState()) {
+      const categories = inferAgentCategories(agent);
+      this.registry.setCategories(agent.metadata.id, categories);
+      assignments[agent.metadata.id] = categories;
+      this.eventBus.emit('agent:status', {
+        status: {
+          agentId: agent.metadata.id,
+          available: agent.isAvailable(),
+          enabled: this.registry.isEnabled(agent.metadata.id),
+        },
+      });
+    }
+
+    this.eventBus.emit('system:ready', {});
+    return assignments;
   }
 
   setAgentMcpServers(agentId: string, serverIds: string[]): void {
@@ -710,6 +730,51 @@ function toDisplayPath(workspaceRoot: string, targetPath: string): string {
 function trimVerificationOutput(output: string): string {
   const trimmed = output.replace(/\s+/g, ' ').trim();
   return trimmed.length > 80 ? `${trimmed.slice(0, 77)}...` : trimmed;
+}
+
+function inferAgentCategories(agent: IAgent): TaskCategory[] {
+  const text =
+    `${agent.metadata.id} ${agent.metadata.name} ${agent.metadata.provider} ${agent.metadata.description ?? ''}`.toLowerCase();
+  const categories = new Set<TaskCategory>();
+
+  const add = (...items: TaskCategory[]) => {
+    for (const item of items) categories.add(item);
+  };
+
+  if (text.includes('kimi-k2.6') || text.includes('kimi k2.6')) {
+    add('documentation', 'analysis', 'planning', 'review');
+  } else if (text.includes('kimi')) {
+    add('analysis', 'planning', 'documentation');
+  } else if (text.includes('minimax')) {
+    add('implementation', 'boilerplate', 'testing');
+  } else if (text.includes('big-pickle')) {
+    add('boilerplate', 'implementation');
+  } else if (text.includes('glm')) {
+    add('implementation', 'refactoring', 'testing');
+  } else if (text.includes('deepseek')) {
+    add('implementation', 'refactoring', 'testing');
+  } else if (text.includes('qwen')) {
+    add('implementation', 'analysis', 'documentation');
+  } else if (text.includes('mimo')) {
+    add('implementation', 'boilerplate');
+  } else if (text.includes('codex')) {
+    add('implementation', 'refactoring', 'testing', 'review');
+  } else if (text.includes('opus')) {
+    add('architecture', 'planning', 'analysis', 'review');
+  } else if (text.includes('sonnet')) {
+    add('implementation', 'refactoring', 'analysis', 'review');
+  } else if (text.includes('haiku')) {
+    add('boilerplate', 'documentation', 'testing');
+  }
+
+  if (categories.size === 0) {
+    const [minComplexity, maxComplexity] = agent.metadata.complexityRange;
+    if (maxComplexity >= 90 || minComplexity >= 60) add('architecture', 'planning', 'analysis');
+    else if (maxComplexity <= 45) add('boilerplate', 'documentation');
+    else add('implementation', 'analysis');
+  }
+
+  return [...categories];
 }
 
 const OPENAI_MODELS: OpenAIModelId[] = [

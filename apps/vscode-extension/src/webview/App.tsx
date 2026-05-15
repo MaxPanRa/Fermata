@@ -367,6 +367,10 @@ export function App() {
     vscode.postMessage({ type: 'setAgentCategories', payload: { agentId, categories } });
   }, []);
 
+  const handleAutoAssignAgentCategories = useCallback(() => {
+    vscode.postMessage({ type: 'autoAssignAgentCategories' });
+  }, []);
+
   const handleOpenMcp = useCallback((agentId: string) => {
     setSelectedMcpAgentId(agentId);
     setActiveTab('mcp');
@@ -538,6 +542,7 @@ export function App() {
               onSetRole={handleSetAgentRole}
               onSetMainLeader={handleSetMainLeader}
               onSetCategories={handleSetAgentCategories}
+              onAutoAssignCategories={handleAutoAssignAgentCategories}
               onOpenMcp={handleOpenMcp}
               onVerifyAgent={handleVerifyAgent}
               openCodeGoApiKeyConfigured={openCodeGoApiKeyConfigured}
