@@ -1,35 +1,45 @@
-# Fermata — Project Summary
+# Fermata - Project Summary
 
 ## What
 
-A VSCode extension for multi-agent AI orchestration. It coordinates premium, standard, and local AI agents to execute software development tasks efficiently.
+Fermata is a VS Code extension for multi-agent AI orchestration. It lets the user maintain a pool of local/login/subscription agents, route prompts by task type and complexity, and monitor active work from a compact sidepanel/webview.
 
 ## Why
 
-Premium AI models waste tokens on mechanical work. Fermata routes tasks by complexity and capability, reserving expensive models for reasoning and using cheap/local models for boilerplate, parsing, and transforms.
+The user wants practical multi-agent work without relying on API keys or per-token billing. Fermata should use existing CLI logins and local/subscription tools where possible, while still allowing sophisticated leader/worker routing.
 
-## Core Value Proposition
+## Core Value
 
-- Tasks decomposed into a DAG and executed in dependency order
-- Each task routed to the optimal agent (by complexity, cost, capability)
-- File locking prevents concurrent write conflicts
-- Shared memory compressed by cheap agents, consumed by premium agents
-- Zero waste: right agent, right task, right context
+- Use no-API-key agents by default.
+- Let the user add/remove agents from a pool.
+- Assign leaders, workers, categories, and a main leader.
+- Route new prompts to idle leaders while other leaders work.
+- Prevent workers from bouncing tasks to other workers.
+- Show exactly what each task is doing and which agent is working.
+- Provide stop controls and agent verification.
+- Keep UI compact and visually aligned with VS Code theme.
 
-## MVP Milestone
+## Current State
 
-- [ ] Agent registry (register, list, get by capability)
-- [ ] Task graph creation and execution
-- [ ] File lock manager
-- [ ] Basic agent router (complexity scoring)
-- [ ] Shared memory store (hot + warm layers)
-- [ ] VSCode extension panel with task list
-- [ ] Streaming output in webview
-- [ ] Claude provider implementation
-- [ ] OpenCode/local provider stub
+Status: active MVP implementation, not just scaffolding.
 
-## Project State
+Implemented:
 
-**Status**: Scaffolding phase — architecture established, implementations in progress.
-**Started**: 2026-05-12
-**Stack**: pnpm monorepo, TypeScript strict, Turborepo, React + Tailwind (webview), eventemitter3 (event bus), Zod (schemas)
+- CLI/login providers for Codex, Claude, OpenCode GO, OpenCode CLI, VS Code LM.
+- Persistent user-managed pool.
+- Pool/Add UI.
+- Leader/Worker roles and Main Leader.
+- Task categories per agent.
+- Routing/fallback improvements.
+- Stopper controls.
+- Agent verification.
+- Chat context forwarding.
+- Compact chat and task tree UI.
+- VS Code theme color mapping.
+- Windows CLI spawn fixes for visible console windows.
+
+Main next risks:
+
+- Model ID correctness for OpenCode GO and Codex.
+- Better Output channel diagnostics.
+- Automated tests for routing and fallback behavior.

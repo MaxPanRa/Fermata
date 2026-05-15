@@ -16,6 +16,7 @@
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json --watch",
     "typecheck": "tsc --noEmit",
+    "test": "tsc -p tsconfig.json && node --test dist/agent-router.test.js",
     "clean": "rimraf dist"
   },
   "dependencies": {

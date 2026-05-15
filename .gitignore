@@ -20,6 +20,8 @@ apps/vscode-extension/media/*.js.map
 .env.local
 .env.*.local
 .env.production
+config.json
+.claude/
 
 # IDE
 .vscode/settings.json

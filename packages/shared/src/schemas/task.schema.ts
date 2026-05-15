@@ -38,7 +38,7 @@ export const taskSchema = z.object({
   dependencies: z.array(z.string()),
   filePaths: z.array(z.string()).optional(),
   requiredCapabilities: z.array(agentCapabilitySchema).optional(),
-  estimatedComplexity: z.number().min(0).max(10),
+  estimatedComplexity: z.number().min(1).max(100),
   estimatedTokens: z.number().nonnegative().optional(),
   assignedAgentId: z.string().optional(),
   context: z.string().optional(),

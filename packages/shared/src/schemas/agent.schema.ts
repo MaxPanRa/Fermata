@@ -29,7 +29,7 @@ export const agentMetadataSchema = z.object({
   tier: agentTierSchema,
   capabilities: z.array(agentCapabilitySchema).min(1),
   tokenCostPer1k: z.number().nonnegative(),
-  complexityRange: z.tuple([z.number().min(0).max(10), z.number().min(0).max(10)]),
+  complexityRange: z.tuple([z.number().min(1).max(100), z.number().min(1).max(100)]),
   contextWindow: z.number().positive(),
   supportsStreaming: z.boolean(),
   description: z.string().optional(),

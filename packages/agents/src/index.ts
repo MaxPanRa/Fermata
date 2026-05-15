@@ -1,6 +1,16 @@
 export type { IAgent } from './base-agent.js';
 export { BaseAgent } from './base-agent.js';
 export { AgentRegistry } from './agent-registry.js';
-export type { AgentFilter } from './agent-registry.js';
+export type { AgentFilter, AgentPoolState } from './agent-registry.js';
+export { CodexCliAgent } from './providers/codex-cli.agent.js';
 export { ClaudeAgent } from './providers/claude.agent.js';
+export type { ClaudeModelId } from './providers/claude.agent.js';
+export { ClaudeCliAgent } from './providers/claude-cli.agent.js';
+export { OpenAIAgent } from './providers/openai.agent.js';
+export type { OpenAIModelId } from './providers/openai.agent.js';
 export { OpenCodeAgent } from './providers/opencode.agent.js';
+export { OpenCodeCliAgent } from './providers/opencode-cli.agent.js';
+export { OpenCodeGoAgent, stopOpenCodeGoServer } from './providers/opencode-go.agent.js';
+export type { OpenCodeGoAgentConfig } from './providers/opencode-go.agent.js';
+export { VsCodeLMAgent } from './providers/vscode-lm.agent.js';
+export type { VsCodeLMProvider } from './providers/vscode-lm.agent.js';

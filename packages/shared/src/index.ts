@@ -7,6 +7,11 @@ export type {
   AgentTaskResult,
   AgentStreamChunk,
   AgentStatus,
+  AgentPoolStatus,
+  AgentVerificationResult,
+  AgentCatalogEntry,
+  McpServerDefinition,
+  McpServerStatus,
 } from './types/agent.js';
 
 export type {
@@ -20,11 +25,7 @@ export type {
   TaskDecompositionResult,
 } from './types/task.js';
 
-export type {
-  FermataEventMap,
-  FermataEventName,
-  FermataEventPayload,
-} from './types/events.js';
+export type { FermataEventMap, FermataEventName, FermataEventPayload } from './types/events.js';
 
 export type {
   MemoryLayer,
@@ -70,5 +71,16 @@ export {
 } from './errors.js';
 
 // Utils
-export { generateId, generateTaskId, generateGraphId, generateLockId, generateAgentSessionId } from './utils/id.js';
-export { estimateTokens, estimateCostUsd, formatTokenCount, formatCostUsd } from './utils/tokens.js';
+export {
+  generateId,
+  generateTaskId,
+  generateGraphId,
+  generateLockId,
+  generateAgentSessionId,
+} from './utils/id.js';
+export {
+  estimateTokens,
+  estimateCostUsd,
+  formatTokenCount,
+  formatCostUsd,
+} from './utils/tokens.js';

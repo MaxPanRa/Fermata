@@ -8,6 +8,7 @@ module.exports = {
     project: [
       './packages/*/tsconfig.json',
       './apps/*/tsconfig.json',
+      './apps/*/tsconfig.webview.json',
     ],
     tsconfigRootDir: __dirname,
   },

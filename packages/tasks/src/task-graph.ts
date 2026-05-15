@@ -36,7 +36,28 @@ export class TaskGraphManager {
     return graph;
   }
 
-  updateTaskStatus(graphId: string, taskId: string, status: TaskStatus, result?: string, error?: string): void {
+  findTask(taskId: string): { graphId: string; task: Task } | undefined {
+    for (const graph of this._graphs.values()) {
+      const task = graph.tasks.get(taskId);
+      if (task) return { graphId: graph.id, task };
+    }
+
+    return undefined;
+  }
+
+  listTasks(): Array<{ graphId: string; task: Task }> {
+    return [...this._graphs.values()].flatMap((graph) =>
+      [...graph.tasks.values()].map((task) => ({ graphId: graph.id, task })),
+    );
+  }
+
+  updateTaskStatus(
+    graphId: string,
+    taskId: string,
+    status: TaskStatus,
+    result?: string,
+    error?: string,
+  ): void {
     const graph = this.get(graphId);
     const task = graph.tasks.get(taskId);
     if (!task) throw new TaskNotFoundError(taskId);
@@ -87,7 +108,11 @@ export class TaskGraphManager {
   isComplete(graphId: string): boolean {
     const graph = this.get(graphId);
     return [...graph.tasks.values()].every(
-      (t) => t.status === 'completed' || t.status === 'failed' || t.status === 'cancelled' || t.status === 'blocked',
+      (t) =>
+        t.status === 'completed' ||
+        t.status === 'failed' ||
+        t.status === 'cancelled' ||
+        t.status === 'blocked',
     );
   }
 

@@ -1,13 +1,13 @@
 import type { AgentCapability } from './agent.js';
 
 export type TaskStatus =
-  | 'pending'    // created, not yet queued
-  | 'queued'     // in the orchestrator queue
-  | 'running'    // agent is executing
-  | 'completed'  // finished successfully
-  | 'failed'     // finished with error
-  | 'cancelled'  // manually cancelled
-  | 'blocked';   // upstream dependency failed
+  | 'pending' // created, not yet queued
+  | 'queued' // in the orchestrator queue
+  | 'running' // agent is executing
+  | 'completed' // finished successfully
+  | 'failed' // finished with error
+  | 'cancelled' // manually cancelled
+  | 'blocked'; // upstream dependency failed
 
 export type TaskPriority = 'critical' | 'high' | 'normal' | 'low';
 
@@ -38,7 +38,7 @@ export interface Task {
   filePaths?: string[];
   /** Required capabilities — router uses this to filter agents */
   requiredCapabilities?: AgentCapability[];
-  /** 0–10; set by ComplexityEstimator */
+  /** 1-100; set by ComplexityEstimator */
   estimatedComplexity: number;
   estimatedTokens?: number;
   assignedAgentId?: string;

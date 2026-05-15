@@ -13,12 +13,19 @@ export type {
   AgentCapability,
   AgentTaskResult,
   AgentStreamChunk,
+  AgentPoolStatus,
+  AgentVerificationResult,
+  AgentCatalogEntry,
+  McpServerDefinition,
+  McpServerStatus,
   FermataEventMap,
   FermataEventName,
   MemoryEntry,
   MemoryQuery,
 } from '@fermata/shared';
 
-export type { IAgent } from '@fermata/agents';
-export { ClaudeAgent, OpenCodeAgent, AgentRegistry } from '@fermata/agents';
+export type { IAgent, VsCodeLMProvider } from '@fermata/agents';
+export { ClaudeAgent, OpenCodeAgent, OpenCodeGoAgent, AgentRegistry } from '@fermata/agents';
 export { EventBus } from '@fermata/orchestrator';
+export { PROMPT_INTENT_META_PROMPT } from '@fermata/tasks';
+export type { PromptAnalysisMode } from '@fermata/tasks';

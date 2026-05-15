@@ -2,11 +2,38 @@ import * as esbuild from 'esbuild';
 import { argv } from 'process';
 import { resolve } from 'path';
 import { fileURLToPath } from 'url';
+import { execSync } from 'child_process';
 
 const watch = argv.includes('--watch');
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const workspaceRoot = resolve(__dirname, '../../..');
+
+const workspacePackages = [
+  'shared',
+  'logging',
+  'locks',
+  'memory',
+  'agents',
+  'routing',
+  'tasks',
+  'context',
+  'mcp',
+  'orchestrator',
+  'core',
+  'ui',
+];
+
+function buildWorkspacePackages() {
+  for (const packageName of workspacePackages) {
+    const packageDir = resolve(workspaceRoot, 'packages', packageName);
+
+    execSync(`pnpm --dir "${packageDir}" build`, {
+      cwd: workspaceRoot,
+      stdio: 'inherit',
+    });
+  }
+}
 
 /** Build configuration for the extension host (Node.js, CommonJS) */
 const extensionConfig = {
@@ -45,6 +72,7 @@ if (watch) {
   await ctx.watch();
   console.log('[esbuild] watching extension...');
 } else {
+  buildWorkspacePackages();
   await esbuild.build(extensionConfig);
   console.log('[esbuild] extension built');
 }

@@ -14,6 +14,7 @@
       "@fermata/shared": ["../../packages/shared/src/index.ts"],
       "@fermata/agents": ["../../packages/agents/src/index.ts"],
       "@fermata/orchestrator": ["../../packages/orchestrator/src/index.ts"],
+      "@fermata/routing": ["../../packages/routing/src/index.ts"],
       "@fermata/ui": ["../../packages/ui/src/index.ts"]
     }
   },

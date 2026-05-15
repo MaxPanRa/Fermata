@@ -27,7 +27,7 @@ export interface IAgent {
   /** Compress content to fit within maxTokens, preserving key information. */
   summarize(content: string, maxTokens: number): Promise<string>;
 
-  /** Estimate task complexity 0–10 based on description. */
+  /** Estimate task complexity 1-100 based on description. */
   estimateComplexity(description: string): Promise<number>;
 
   /** Fast local token count estimate (no API call). */
@@ -60,8 +60,8 @@ export abstract class BaseAgent implements IAgent {
   abstract summarize(content: string, maxTokens: number): Promise<string>;
 
   /** Default: heuristic based on description length + keyword detection. Override for LLM-based estimation. */
-  async estimateComplexity(description: string): Promise<number> {
-    return estimateComplexityHeuristic(description, this.metadata.complexityRange);
+  estimateComplexity(description: string): Promise<number> {
+    return Promise.resolve(estimateComplexityHeuristic(description, this.metadata.complexityRange));
   }
 
   estimateTokens(content: string): number {
@@ -90,7 +90,20 @@ export abstract class BaseAgent implements IAgent {
 
     try {
       const result = await fn();
-      this.log.info('task completed', { taskId, durationMs: result.durationMs });
+      if (result.success) {
+        this.log.info('task completed', {
+          taskId,
+          durationMs: result.durationMs,
+          metadata: result.metadata,
+        });
+      } else {
+        this.log.warn('task reported failure', {
+          taskId,
+          durationMs: result.durationMs,
+          error: result.error,
+          metadata: result.metadata,
+        });
+      }
       return result;
     } catch (err) {
       const error = err instanceof Error ? err : new Error(String(err));
@@ -115,28 +128,50 @@ function estimateComplexityHeuristic(
   const lower = description.toLowerCase();
 
   const HIGH_COMPLEXITY_KEYWORDS = [
-    'architect', 'design system', 'refactor', 'migrate', 'distributed',
-    'concurren', 'async', 'state machine', 'algorithm', 'optimize', 'security',
-    'authentication', 'authorization', 'database schema', 'real-time',
+    'architect',
+    'design system',
+    'refactor',
+    'migrate',
+    'distributed',
+    'concurren',
+    'async',
+    'state machine',
+    'algorithm',
+    'optimize',
+    'security',
+    'authentication',
+    'authorization',
+    'database schema',
+    'real-time',
   ];
 
   const LOW_COMPLEXITY_KEYWORDS = [
-    'boilerplate', 'scaffold', 'template', 'interface', 'type', 'enum',
-    'constant', 'rename', 'move file', 'format', 'lint', 'comment',
+    'boilerplate',
+    'scaffold',
+    'template',
+    'interface',
+    'type',
+    'enum',
+    'constant',
+    'rename',
+    'move file',
+    'format',
+    'lint',
+    'comment',
   ];
 
-  let score = 5;
+  let score = 50;
 
   for (const kw of HIGH_COMPLEXITY_KEYWORDS) {
-    if (lower.includes(kw)) score += 1.5;
+    if (lower.includes(kw)) score += 15;
   }
   for (const kw of LOW_COMPLEXITY_KEYWORDS) {
-    if (lower.includes(kw)) score -= 1.5;
+    if (lower.includes(kw)) score -= 15;
   }
 
   // Length signal: longer descriptions usually mean more complex tasks
-  score += Math.log10(Math.max(1, description.length / 50)) * 0.5;
+  score += Math.log10(Math.max(1, description.length / 50)) * 5;
 
-  const clamped = Math.min(10, Math.max(0, score));
+  const clamped = Math.min(100, Math.max(1, score));
   return Math.min(max, Math.max(min, clamped));
 }

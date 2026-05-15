@@ -27,7 +27,7 @@ export interface AgentMetadata {
   readonly capabilities: AgentCapability[];
   /** USD per 1k tokens (combined input/output estimate) */
   readonly tokenCostPer1k: number;
-  /** Complexity range [min, max] on a 0–10 scale this agent handles well */
+  /** Complexity range [min, max] on a 1-100 scale this agent handles well */
   readonly complexityRange: readonly [number, number];
   /** Maximum context window in tokens */
   readonly contextWindow: number;
@@ -67,6 +67,60 @@ export interface AgentStreamChunk {
 export interface AgentStatus {
   readonly agentId: string;
   readonly available: boolean;
+  readonly enabled: boolean;
   readonly currentTaskId?: string;
   readonly lastActiveAt?: number;
+}
+
+export interface AgentPoolStatus {
+  readonly metadata: AgentMetadata;
+  readonly catalogId?: string;
+  readonly enabled: boolean;
+  readonly available: boolean;
+  readonly role: 'leader' | 'worker';
+  readonly isMainLeader: boolean;
+  readonly categories: string[];
+  readonly mcpServerIds: string[];
+  readonly disabledReason?: string;
+}
+
+export interface AgentVerificationResult {
+  readonly agentId: string;
+  readonly ok: boolean;
+  readonly status: 'ok' | 'failed';
+  readonly message: string;
+  readonly durationMs: number;
+  readonly checkedAt: number;
+  readonly details?: Record<string, unknown>;
+}
+
+export interface AgentCatalogEntry {
+  readonly id: string;
+  readonly name: string;
+  readonly provider: string;
+  readonly model: string;
+  readonly label?: string;
+  readonly tier: AgentTier;
+  readonly description: string;
+  readonly tokenCostPer1k: number;
+  readonly complexityRange: readonly [number, number];
+  readonly requiresApiKey: boolean;
+  readonly auth: 'api-key' | 'cli-login' | 'opencode-go' | 'vscode';
+}
+
+export interface McpServerDefinition {
+  readonly id: string;
+  readonly name: string;
+  readonly command: string;
+  readonly args: string[];
+  readonly env?: Record<string, string>;
+}
+
+export interface McpServerStatus {
+  readonly id: string;
+  readonly name: string;
+  readonly command: string;
+  readonly args: string[];
+  readonly envKeys: string[];
+  readonly connected: boolean;
 }

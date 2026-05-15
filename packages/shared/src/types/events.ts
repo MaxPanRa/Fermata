@@ -1,5 +1,10 @@
 import type { Task, TaskGraph } from './task.js';
-import type { AgentMetadata, AgentTaskResult, AgentStatus } from './agent.js';
+import type {
+  AgentMetadata,
+  AgentTaskResult,
+  AgentStatus,
+  AgentVerificationResult,
+} from './agent.js';
 import type { MemoryEntry } from './memory.js';
 
 /** Central event map — all typed events in the Fermata system. */
@@ -22,10 +27,13 @@ export interface FermataEventMap {
   // ── Agent ───────────────────────────────────────────────────────────────────
   'agent:registered': { metadata: AgentMetadata };
   'agent:unregistered': { agentId: string };
+  'agent:enabled': { agentId: string };
+  'agent:disabled': { agentId: string; reason?: string };
   'agent:busy': { agentId: string; taskId: string };
   'agent:free': { agentId: string };
   'agent:status': { status: AgentStatus };
   'agent:error': { agentId: string; taskId: string; error: Error };
+  'agent:verification': { result: AgentVerificationResult };
 
   // ── File locks ──────────────────────────────────────────────────────────────
   'file:locked': { filePath: string; agentId: string; taskId: string; expiresAt: number };

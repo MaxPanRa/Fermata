@@ -1,103 +1,156 @@
-# Fermata — Architecture
+# Fermata - Architecture
 
 ## Package Boundaries
 
-```
-[vscode-extension]
-      │  imports only @fermata/core + @fermata/ui
-      │  no direct imports from other packages
-      ▼
-[@fermata/core]  ← public API facade
-      │  composes all backend packages
-      │  exposes FermataCore class
-      ▼
-[@fermata/orchestrator]  ← event bus + scheduler
-      │
-      ├── [@fermata/agents]     ← IAgent, AgentRegistry, providers
-      ├── [@fermata/routing]    ← ComplexityEstimator, AgentRouter
-      ├── [@fermata/tasks]      ← TaskGraph, TaskDecomposer
-      ├── [@fermata/memory]     ← MemoryStore (hot/warm/cold)
-      ├── [@fermata/context]    ← ContextManager, TokenTracker
-      └── [@fermata/locks]      ← FileLockManager, LockToken
+```text
+[apps/vscode-extension]
+      |
+      v
+[@fermata/core]  public facade, no VS Code imports
+      |
+      +--> [@fermata/orchestrator]  EventBus + TaskGraph executor
+      |       +--> [@fermata/routing]  AgentRouter
+      |       +--> [@fermata/tasks]    TaskGraph + TaskDecomposer
+      |       +--> [@fermata/locks]    FileLockManager
+      |
+      +--> [@fermata/agents]  AgentRegistry + providers
+      +--> [@fermata/shared]  types/schemas
+      +--> [@fermata/logging]
+      +--> [@fermata/context]
+      +--> [@fermata/memory]
+      +--> [@fermata/mcp]
 
-[@fermata/shared]  ← types + Zod schemas (no deps)
-[@fermata/logging] ← Logger (depends on shared)
-[@fermata/mcp]     ← MCP protocol client
-[@fermata/ui]      ← React components (no backend deps)
+[@fermata/ui] React components consumed by the VS Code webview bundle
 ```
 
-## Communication Pattern
+Rules:
 
-All inter-package communication flows through the **EventBus** in `@fermata/orchestrator`.
-Packages emit typed events; other packages subscribe. No direct method calls across package boundaries except through `@fermata/core`.
+- `packages/core` must not import `vscode`.
+- `VsCodeLMAgent` receives a provider interface injected from the extension host.
+- `packages/ui` should stay backend-agnostic.
+- Respect `exactOptionalPropertyTypes`: use conditional spread for optional props.
+- Stub promise methods should use `Promise.resolve()` rather than `async` with no await.
 
-```typescript
-// Good — emit an event
-eventBus.emit('task:completed', result);
+## Extension/Webview Flow
 
-// Bad — direct cross-package call
-import { MemoryStore } from '@fermata/memory'; // only allowed in core
+```text
+VS Code command/view
+  -> IPCBridge
+  -> FermataCore
+  -> Orchestrator
+  -> AgentRouter
+  -> Agent provider
+  -> EventBus events
+  -> IPCBridge
+  -> Webview React state
 ```
 
-## IPC Bridge (Extension ↔ Core)
+Key webview events:
 
-The VSCode extension communicates with core through `IPCBridge`:
-
-```
-VSCode Extension
-    │
-    ▼
-IPCBridge (interface)
-    ├── InProcessBridge   ← MVP: direct EventEmitter calls (same process)
-    ├── ChildProcessBridge ← TODO: spawn core as child process
-    └── WebSocketBridge   ← TODO: remote core (distributed future)
-```
+- `agents:list`
+- `agents:catalog`
+- `agent:busy`
+- `agent:free`
+- `agent:verification`
+- `task:started`
+- `task:progress`
+- `task:completed`
+- `task:failed`
+- `task:cancelled`
+- `orchestrator:idle`
 
 ## Task Graph
 
-Tasks form a **Directed Acyclic Graph (DAG)**:
-- Nodes = Tasks
-- Edges = dependencies (A → B means B depends on A)
-- Execution via topological sort
-- Parallel execution for tasks with no remaining blocked dependencies
-- Failed task → all downstream tasks become `blocked`
+Tasks are a DAG:
 
-## Memory Layers
+- Nodes: `Task`
+- Edges: `dependencies`
+- Ready tasks run when dependencies are complete.
+- Downstream work is blocked/cancelled if upstream fails.
+- Active tasks are shown in the Tasks tab as a connected tree/diagram.
 
-```
-Hot    (in-memory Map)  → current session, instant access, ~10k tokens max
-Warm   (disk JSON)      → current project, fast reads, ~100k tokens max
-Cold   (archived MD)    → compressed by cheap agents, ~1M tokens, slow
-```
+## Routing Model
 
-Cheap agents run `MemoryCompressor.compress(warm → cold)` periodically.
-Premium agents receive only Hot memory + a summary of Warm.
+Inputs:
 
-## File Locking
+- agent enabled/available state
+- role: leader or worker
+- optional main leader
+- task category/type
+- task complexity, now 1-100
+- agent capability list
+- agent complexity range
+- token cost/tier
+- exclude list for failed attempts
 
-```
-agent.acquireLock(filePath)
-    │
-    ▼
-FileLockManager
-    ├── Check: is file locked?
-    │       yes → reject / queue (configurable)
-    │       no  → issue LockToken (id, filePath, agentId, taskId, TTL)
-    ▼
-agent writes to file
-    │
-    ▼
-token.release()  (or auto-release on TTL expiry)
-```
+Behavior:
 
-## Agent Routing Algorithm
+- Prefer category-matching leaders.
+- If no category leader matches, prefer available main leader.
+- If no main leader is available, prefer available leaders.
+- If no leader is available and workers are allowed, workers may be used.
+- Workers must not hand off to other workers. After a worker attempt fails, fallback disallows workers.
+- If strict capability/complexity scoring finds nothing, fallback to the most advanced available eligible agent.
+- If one leader is busy, a new chat prompt may use another idle leader.
 
-```
-1. Filter: capabilities ⊇ task.requiredCapabilities
-2. Filter: complexityRange includes task.estimatedComplexity
-3. Score each candidate:
-   score = (capabilityMatch * 0.4)
-         + (complexityMatch * 0.35)
-         + (inverseCost * 0.25)    ← prefer cheaper when equal
-4. Pick highest score; break ties by tier (local > standard > premium)
-```
+## Agent Pool
+
+The pool is user-managed and persisted:
+
+- Add/remove agents from catalog.
+- Assign Leader/Worker.
+- Assign task categories.
+- Select optional Main Leader.
+- Verify/test an agent.
+
+API-key agents exist in code but are hidden from the standard Add catalog because the product preference is no API keys.
+
+## CLI Execution
+
+Providers use `resolveBinArgs()` to resolve npm wrappers/native binaries.
+
+Windows notes:
+
+- Always pass `windowsHide: true` to `spawn`.
+- Avoid `.cmd`/`.ps1` when possible.
+- Codex must launch native `codex.exe` directly. The JS wrapper spawns a child native process with inherited stdio and can show a console window.
+- OpenCode GO should use hidden spawns for both server and run commands.
+
+## UI Layout
+
+Chat tab:
+
+- Header/tabs.
+- Run Tree above chat, about one third vertical.
+- Chat below.
+- Chat input remains usable while a task is running if another leader is idle.
+- Chat status bubbles show current step and assigned agent.
+
+Tasks tab:
+
+- Active task flow only.
+- Shows prompt/root node and connected agent/task nodes.
+- Empty when nothing is active.
+
+Agents tab:
+
+- Compact Pool/Add panel.
+- Role switch and main leader controls.
+- Category assignment chips/select.
+- Test/verification control.
+
+## Theme
+
+The webview should not hardcode a separate color scheme.
+Use VS Code CSS variables:
+
+- `--vscode-editor-background`
+- `--vscode-foreground`
+- `--vscode-descriptionForeground`
+- `--vscode-panel-border`
+- `--vscode-input-background`
+- `--vscode-button-background`
+- `--vscode-focusBorder`
+- status colors such as error/warning/testing icons
+
+The HTML host maps existing Tailwind utility classes to these variables.

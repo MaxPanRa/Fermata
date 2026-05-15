@@ -20,9 +20,9 @@ export function TaskGraph({ tasks, onTaskClick }: TaskGraphProps) {
   const levels = computeLevels(tasks);
 
   return (
-    <div className="flex flex-col gap-4 p-4 overflow-auto">
+    <div className="flex flex-col gap-2 p-2 overflow-auto">
       {levels.map((level, depth) => (
-        <div key={depth} className="flex gap-3 justify-center flex-wrap">
+        <div key={depth} className="flex gap-2 justify-center flex-wrap">
           {level.map((task) => (
             <TaskNode key={task.id} task={task} onClick={() => onTaskClick?.(task)} />
           ))}
@@ -42,19 +42,19 @@ function TaskNode({ task, onClick }: { task: Task; onClick: () => void }) {
       whileTap={{ scale: 0.97 }}
       transition={{ duration: 0.15 }}
       className={`
-        rounded-lg border px-3 py-2 text-left w-44 min-w-0 text-xs
+        rounded border px-2 py-1.5 text-left w-32 min-w-0 text-[11px]
         cursor-pointer transition-colors
         ${statusStyles[task.status]}
       `}
     >
-      <div className="flex items-center justify-between mb-1">
+      <div className="flex items-center justify-between mb-0.5">
         <StatusIcon status={task.status} />
-        <span className="text-zinc-500">{task.estimatedComplexity}/10</span>
+        <span className="text-[10px] text-zinc-500">{task.estimatedComplexity}/100</span>
       </div>
-      <p className="font-medium text-zinc-200 truncate">{task.title}</p>
-      <p className="text-zinc-500 mt-0.5 truncate">{task.category}</p>
+      <p className="font-medium leading-tight text-zinc-200 truncate">{task.title}</p>
+      <p className="text-[10px] text-zinc-500 truncate">{task.category}</p>
       {task.assignedAgentId && (
-        <p className="text-indigo-400 mt-1 truncate text-[10px]">→ {task.assignedAgentId}</p>
+        <p className="text-indigo-400 truncate text-[9px]">{task.assignedAgentId}</p>
       )}
     </motion.button>
   );

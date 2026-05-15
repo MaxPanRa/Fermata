@@ -9,11 +9,21 @@
   "engines": {
     "vscode": "^1.90.0"
   },
-  "categories": ["AI", "Programming Languages", "Other"],
-  "keywords": ["ai", "agents", "orchestration", "claude", "codex", "multi-agent"],
+  "categories": [
+    "AI",
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "ai",
+    "agents",
+    "orchestration",
+    "claude",
+    "codex",
+    "multi-agent"
+  ],
   "activationEvents": [],
   "main": "./dist/extension.js",
-  "icon": "media/icon.png",
   "contributes": {
     "commands": [
       {
@@ -27,6 +37,11 @@
         "icon": "$(layout-panel)"
       },
       {
+        "command": "fermata.openSidebarView",
+        "title": "Fermata: Open Side View",
+        "icon": "$(layout-sidebar-right)"
+      },
+      {
         "command": "fermata.executeRequest",
         "title": "Fermata: Execute Request",
         "icon": "$(send)"
@@ -37,14 +52,49 @@
         "icon": "$(person)"
       },
       {
+        "command": "fermata.disableAgent",
+        "title": "Fermata: Disable Agent",
+        "icon": "$(circle-slash)"
+      },
+      {
+        "command": "fermata.enableAgent",
+        "title": "Fermata: Enable Agent",
+        "icon": "$(check)"
+      },
+      {
         "command": "fermata.clearMemory",
         "title": "Fermata: Clear Memory",
         "icon": "$(trash)"
       },
       {
+        "command": "fermata.stopTask",
+        "title": "Fermata: Stop Task",
+        "icon": "$(stop-circle)"
+      },
+      {
+        "command": "fermata.showLogs",
+        "title": "Fermata: Show Logs",
+        "icon": "$(output)"
+      },
+      {
         "command": "fermata.registerAgent",
         "title": "Fermata: Register Agent",
         "icon": "$(add)"
+      },
+      {
+        "command": "fermata.tasks.showCurrent",
+        "title": "Current Tasks",
+        "icon": "$(list-tree)"
+      },
+      {
+        "command": "fermata.tasks.showFinished",
+        "title": "Finished Tasks",
+        "icon": "$(history)"
+      },
+      {
+        "command": "fermata.tasks.showDetail",
+        "title": "Fermata: Show Task Detail",
+        "icon": "$(info)"
       }
     ],
     "viewsContainers": {
@@ -59,6 +109,13 @@
     "views": {
       "fermata": [
         {
+          "type": "webview",
+          "id": "fermata.chatView",
+          "name": "Fermata Chat",
+          "icon": "$(comment-discussion)",
+          "contextualTitle": "Fermata"
+        },
+        {
           "id": "fermata.agentsView",
           "name": "Agents",
           "icon": "$(person)",
@@ -66,9 +123,15 @@
         },
         {
           "id": "fermata.tasksView",
-          "name": "Tasks",
+          "name": "Current Tasks",
           "icon": "$(list-tree)",
-          "contextualTitle": "Active Tasks"
+          "contextualTitle": "Current Tasks"
+        },
+        {
+          "id": "fermata.finishedTasksView",
+          "name": "Finished Tasks",
+          "icon": "$(history)",
+          "contextualTitle": "Finished Tasks"
         },
         {
           "id": "fermata.memoryView",
@@ -84,12 +147,27 @@
         "fermata.anthropicApiKey": {
           "type": "string",
           "default": "",
-          "description": "Anthropic API key for Claude agents"
+          "markdownDescription": "Anthropic API key (`sk-ant-...`) — optional if using Claude CLI login"
+        },
+        "fermata.openAiApiKey": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "OpenAI API key (`sk-...`) — optional if using GitHub Copilot"
         },
         "fermata.openCodeEndpoint": {
           "type": "string",
           "default": "http://localhost:11434",
           "description": "Local OpenCode/Ollama endpoint URL"
+        },
+        "fermata.openCodeGoBinPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional path to the opencode binary used by OpenCode GO"
+        },
+        "fermata.openCodeGoApiKeyEnvName": {
+          "type": "string",
+          "default": "OPENCODE_API_KEY",
+          "description": "Environment variable name Fermata sets with the OpenCode GO API key"
         },
         "fermata.maxConcurrentTasks": {
           "type": "number",
@@ -107,21 +185,120 @@
           "type": "boolean",
           "default": true,
           "description": "Prefer local/cheap agents when task complexity allows"
+        },
+        "fermata.promptAnalysisMode": {
+          "type": "string",
+          "enum": [
+            "heuristic",
+            "meta-prompt"
+          ],
+          "default": "heuristic",
+          "description": "Choose whether Fermata classifies prompts with fast local heuristics or asks the main leader to produce a routing meta-analysis JSON first"
+        },
+        "fermata.mcpServers": {
+          "type": "array",
+          "default": [],
+          "description": "MCP server definitions available to assign to agents",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "command": {
+                "type": "string"
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "env": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "fermata.agentMcpServers": {
+          "type": "object",
+          "default": {},
+          "description": "Mapping of agent id to assigned MCP server ids",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       }
     },
     "menus": {
       "commandPalette": [
-        { "command": "fermata.start" },
-        { "command": "fermata.openPanel" },
-        { "command": "fermata.executeRequest" },
-        { "command": "fermata.showAgents" },
-        { "command": "fermata.clearMemory" }
+        {
+          "command": "fermata.start"
+        },
+        {
+          "command": "fermata.openPanel"
+        },
+        {
+          "command": "fermata.openSidebarView"
+        },
+        {
+          "command": "fermata.executeRequest"
+        },
+        {
+          "command": "fermata.showAgents"
+        },
+        {
+          "command": "fermata.disableAgent"
+        },
+        {
+          "command": "fermata.enableAgent"
+        },
+        {
+          "command": "fermata.stopTask"
+        },
+        {
+          "command": "fermata.showLogs"
+        },
+        {
+          "command": "fermata.clearMemory"
+        }
+      ],
+      "view/title": [],
+      "view/item/context": [
+        {
+          "command": "fermata.disableAgent",
+          "when": "view == fermata.agentsView && viewItem == fermata.agent.enabled",
+          "group": "inline"
+        },
+        {
+          "command": "fermata.enableAgent",
+          "when": "view == fermata.agentsView && viewItem == fermata.agent.disabled",
+          "group": "inline"
+        },
+        {
+          "command": "fermata.stopTask",
+          "when": "view == fermata.tasksView && (viewItem == fermata.task.running || viewItem == fermata.task.queued || viewItem == fermata.task.pending)",
+          "group": "inline"
+        },
+        {
+          "command": "fermata.tasks.showDetail",
+          "when": "(view == fermata.tasksView || view == fermata.finishedTasksView) && (viewItem =~ /^fermata\\.task\\.finished/)",
+          "group": "inline"
+        }
       ]
     }
   },
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/build.mjs && node scripts/build-webview.mjs",
     "dev": "node scripts/build.mjs --watch",
     "typecheck": "tsc --noEmit",
     "clean": "rimraf dist out",
